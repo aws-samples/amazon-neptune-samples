@@ -1,9 +1,15 @@
-# Enable GitHub auto-merge on Dependabot PRs that only contain patch-level updates.
+# Enable GitHub auto-merge on low-risk Dependabot PRs.
 #
-# GitHub merges the PR (squash) once the required checks in the "master: require CodeQL"
-# ruleset pass. Minor and major updates are left for manual review: for grouped PRs,
-# fetch-metadata reports the highest update type in the group, so one minor bump keeps
-# the whole group manual.
+# Auto-merged (GitHub squash-merges once the required checks in the "master: require CodeQL"
+# ruleset pass):
+#   1. Patch updates, in any ecosystem.
+#   2. Minor updates where EVERY updated package is an npm @aws-sdk/* package. The AWS SDK
+#      for JavaScript v3 raises its minor version on ordinary releases (for example
+#      3.1168.0 -> 3.1169.0), so a patch-only rule would never merge them.
+#
+# Everything else (other minor updates, all major updates) is left for manual review. For
+# grouped PRs, fetch-metadata reports the highest update type in the group, and a group is
+# only auto-merged if every package in it qualifies.
 #
 # Requires the repository setting "Allow auto-merge" (allow_auto_merge) to be enabled.
 #
@@ -32,18 +38,55 @@ jobs:
         id: metadata
         uses: dependabot/fetch-metadata@v3
 
-      - name: Enable auto-merge for patch updates
-        if: steps.metadata.outputs.update-type == 'version-update:semver-patch'
+      - name: Decide whether to auto-merge
+        id: decide
+        env:
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+          ECOSYSTEM: ${{ steps.metadata.outputs.package-ecosystem }}
+          DEPS: ${{ steps.metadata.outputs.dependency-names }}
+        run: |
+          set -euo pipefail
+          merge=false
+          reason="update type '${UPDATE_TYPE:-unknown}' is not auto-merged"
+
+          case "$UPDATE_TYPE" in
+            version-update:semver-patch)
+              merge=true
+              reason="patch update"
+              ;;
+            version-update:semver-minor)
+              if [ "$ECOSYSTEM" = "npm_and_yarn" ] && [ -n "$DEPS" ]; then
+                all_aws_sdk=true
+                IFS=',' read -r -a names <<< "$DEPS"
+                for name in "${names[@]}"; do
+                  name="${name// /}"
+                  case "$name" in
+                    @aws-sdk/*) ;;
+                    *) all_aws_sdk=false ;;
+                  esac
+                done
+                if [ "$all_aws_sdk" = true ]; then
+                  merge=true
+                  reason="minor update of @aws-sdk/* packages only"
+                else
+                  reason="minor update includes packages outside @aws-sdk/*"
+                fi
+              else
+                reason="minor update is only auto-merged for npm @aws-sdk/* packages"
+              fi
+              ;;
+          esac
+
+          echo "merge=$merge" >> "$GITHUB_OUTPUT"
+          if [ "$merge" = true ]; then
+            echo "::notice::Auto-merging (${reason}): ${DEPS}"
+          else
+            echo "::notice::Not auto-merging (${reason}): ${DEPS}"
+          fi
+
+      - name: Enable auto-merge
+        if: steps.decide.outputs.merge == 'true'
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ github.token }}
-
-      - name: Leave minor and major updates for review
-        if: steps.metadata.outputs.update-type != 'version-update:semver-patch'
-        run: >-
-          echo "::notice::Not auto-merging: update type is
-          '${UPDATE_TYPE:-unknown}' (${DEPS}). Only patch updates are auto-merged."
-        env:
-          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
-          DEPS: ${{ steps.metadata.outputs.dependency-names }}
