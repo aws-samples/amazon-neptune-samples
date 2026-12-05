@@ -1,92 +1,163 @@
 # Enable GitHub auto-merge on low-risk Dependabot PRs.
 #
+# Runs on a schedule (and on demand) instead of on pull-request events: GitHub blocks
+# pull_request_target in public repositories by default since December 2, 2026, and
+# Dependabot-triggered pull_request workflows only get a read-only token.
+#
+# Uses only GitHub Actions itself: no checkout, no third-party actions, no secrets. The job
+# reads each PR's metadata through the GitHub CLI and Python, both preinstalled on the runner.
+#
 # Auto-merged (GitHub squash-merges once the required checks in the "master: require CodeQL"
 # ruleset pass):
 #   1. Patch updates, in any ecosystem.
 #   2. Minor updates where EVERY updated package is an npm @aws-sdk/* package. The AWS SDK
 #      for JavaScript v3 raises its minor version on ordinary releases (for example
 #      3.1168.0 -> 3.1169.0), so a patch-only rule would never merge them.
+# Everything else (other minor updates, all major updates, anything that can't be classified)
+# is left for manual review.
 #
-# Everything else (other minor updates, all major updates) is left for manual review. For
-# grouped PRs, fetch-metadata reports the highest update type in the group, and a group is
-# only auto-merged if every package in it qualifies.
+# Safety checks: a PR is only considered if it was opened by Dependabot, every commit on it was
+# authored by Dependabot, and it isn't a draft. The job never checks out or runs PR code.
 #
 # Requires the repository setting "Allow auto-merge" (allow_auto_merge) to be enabled.
-#
-# Uses pull_request_target because workflows triggered by Dependabot on pull_request get a
-# read-only GITHUB_TOKEN. This job never checks out or runs code from the PR; it only reads
-# Dependabot's metadata and calls `gh pr merge`, so the elevated token isn't exposed to it.
+# Run it by hand from the Actions tab; set dry_run to see the decisions without merging.
 name: Dependabot auto-merge
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only report decisions; don't enable auto-merge"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: dependabot-auto-merge
+  cancel-in-progress: false
+
 jobs:
   auto-merge:
     runs-on: ubuntu-latest
-    if: >-
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.actor == 'dependabot[bot]' &&
-      github.repository == 'aws-samples/amazon-neptune-samples'
+    timeout-minutes: 10
+    if: github.repository == 'aws-samples/amazon-neptune-samples'
     steps:
-      - name: Dependabot metadata
-        id: metadata
-        uses: dependabot/fetch-metadata@v3
-
-      - name: Decide whether to auto-merge
-        id: decide
+      - name: Enable auto-merge on qualifying Dependabot PRs
         env:
-          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
-          ECOSYSTEM: ${{ steps.metadata.outputs.package-ecosystem }}
-          DEPS: ${{ steps.metadata.outputs.dependency-names }}
-        run: |
-          set -euo pipefail
-          merge=false
-          reason="update type '${UPDATE_TYPE:-unknown}' is not auto-merged"
-
-          case "$UPDATE_TYPE" in
-            version-update:semver-patch)
-              merge=true
-              reason="patch update"
-              ;;
-            version-update:semver-minor)
-              if [ "$ECOSYSTEM" = "npm_and_yarn" ] && [ -n "$DEPS" ]; then
-                all_aws_sdk=true
-                IFS=',' read -r -a names <<< "$DEPS"
-                for name in "${names[@]}"; do
-                  name="${name// /}"
-                  case "$name" in
-                    @aws-sdk/*) ;;
-                    *) all_aws_sdk=false ;;
-                  esac
-                done
-                if [ "$all_aws_sdk" = true ]; then
-                  merge=true
-                  reason="minor update of @aws-sdk/* packages only"
-                else
-                  reason="minor update includes packages outside @aws-sdk/*"
-                fi
-              else
-                reason="minor update is only auto-merged for npm @aws-sdk/* packages"
-              fi
-              ;;
-          esac
-
-          echo "merge=$merge" >> "$GITHUB_OUTPUT"
-          if [ "$merge" = true ]; then
-            echo "::notice::Auto-merging (${reason}): ${DEPS}"
-          else
-            echo "::notice::Not auto-merging (${reason}): ${DEPS}"
-          fi
-
-      - name: Enable auto-merge
-        if: steps.decide.outputs.merge == 'true'
-        run: gh pr merge --auto --squash "$PR_URL"
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        shell: python
+        run: |
+          import json, os, re, subprocess, sys
+
+          DRY_RUN = os.environ.get("DRY_RUN") == "true"
+          RANK = {"patch": 0, "minor": 1, "major": 2}
+
+
+          def gh(*args):
+              return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
+
+
+          def parse_updated_dependencies(message):
+              """Read Dependabot's updated-dependencies block from a commit message."""
+              deps, current, inside = [], None, False
+              for line in message.splitlines():
+                  if line.strip() == "updated-dependencies:":
+                      inside = True
+                      continue
+                  if not inside:
+                      continue
+                  if line.strip() == "...":
+                      break
+                  m = re.match(r"^- dependency-name:\s*(.+)$", line)
+                  if m:
+                      current = {"name": m.group(1).strip().strip("'\"")}
+                      deps.append(current)
+                      continue
+                  m = re.match(r"^\s+([a-z-]+):\s*(.+)$", line)
+                  if m and current is not None:
+                      current[m.group(1)] = m.group(2).strip()
+              return deps
+
+
+          def lower_bound(spec):
+              """Version from one side of 'from X to Y'; for ranges, use the >= or == bound."""
+              for op in (">=", "==", "~=", "^", "~"):
+                  m = re.search(re.escape(op) + r"\s*v?(\d+(?:\.\d+)*)", spec)
+                  if m:
+                      return m.group(1)
+              m = re.search(r"v?(\d+(?:\.\d+)*)", spec)
+              return m.group(1) if m else None
+
+
+          def type_from_title(title):
+              m = re.search(r"\bfrom (.+?) to (.+?)(?: in /| in the |$)", title)
+              if not m:
+                  return None
+              old, new = lower_bound(m.group(1)), lower_bound(m.group(2))
+              if not old or not new or old == new:
+                  return None
+              a, b = old.split("."), new.split(".")
+              if a[0] != b[0]:
+                  return "major"
+              if len(a) < 2 or len(b) < 2 or a[1] != b[1]:
+                  return "minor"
+              return "patch"
+
+
+          def decide(eco, deps, title):
+              if not deps:
+                  return False, "no updated-dependencies metadata in the commit"
+              types = []
+              for d in deps:
+                  t = d.get("update-type", "").replace("version-update:semver-", "")
+                  if not t and len(deps) == 1:
+                      t = type_from_title(title) or ""
+                  if t not in RANK:
+                      return False, f"can't classify update type for {d['name']}"
+                  types.append(t)
+              top = max(types, key=RANK.get)
+              names = [d["name"] for d in deps]
+              if top == "patch":
+                  return True, "patch update"
+              if top == "minor" and eco == "npm_and_yarn" and all(n.startswith("@aws-sdk/") for n in names):
+                  return True, "minor update of @aws-sdk/* packages only"
+              return False, f"{top} update"
+
+
+          prs = json.loads(gh("pr", "list", "--author", "app/dependabot", "--state", "open", "--limit", "100",
+                              "--json", "number,title,headRefName,isDraft,autoMergeRequest"))
+          print(f"Open Dependabot PRs: {len(prs)}{' (dry run)' if DRY_RUN else ''}")
+          enabled = 0
+          for pr in sorted(prs, key=lambda p: p["number"]):
+              n, title, head = pr["number"], pr["title"], pr["headRefName"]
+              if pr["autoMergeRequest"]:
+                  print(f"#{n}: auto-merge already enabled")
+                  continue
+              if pr["isDraft"] or not head.startswith("dependabot/"):
+                  print(f"#{n}: skipped (draft or not a Dependabot branch)")
+                  continue
+              commits = json.loads(gh("pr", "view", str(n), "--json", "commits"))["commits"]
+              authors = {a.get("login") for c in commits for a in c.get("authors", [])}
+              if not commits or authors - {"dependabot[bot]"}:
+                  print(f"::notice::#{n}: not auto-merging (commits by {sorted(authors)})")
+                  continue
+              last = commits[-1]
+              deps = parse_updated_dependencies(last.get("messageHeadline", "") + "\n" + last.get("messageBody", ""))
+              eco = head.split("/")[1]
+              ok, reason = decide(eco, deps, title)
+              names = ", ".join(d["name"] for d in deps) or "?"
+              if not ok:
+                  print(f"::notice::#{n}: not auto-merging ({reason}): {names}")
+                  continue
+              print(f"::notice::#{n}: auto-merging ({reason}): {names}")
+              if not DRY_RUN:
+                  gh("pr", "merge", str(n), "--auto", "--squash")
+                  enabled += 1
+          print(f"Auto-merge enabled on {enabled} PR(s).")
