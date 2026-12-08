@@ -98,7 +98,7 @@ Looping through connections is a common pattern in property graphs and can be ac
 
 #### <a name='Fixednumberofloops'></a>Fixed number of loops
 ```
-MATCH (a:airport {code: 'SEA'}*2)-[:route]->(d) RETURN d
+MATCH (a:airport {code: 'SEA'})-[:route*2]->(d) RETURN d
 ```
 #### <a name='Rangeofhops'></a>Range of hops
 ```
