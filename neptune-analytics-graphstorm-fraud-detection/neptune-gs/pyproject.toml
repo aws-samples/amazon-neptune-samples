@@ -20,7 +20,7 @@ optional = true
 boto3-stubs = {extras = ["s3"], version = "^1.36.14"}
 pre-commit = "^4.1.0"
 ruff = ">=0.9.6,<0.18.0"
-pandas-stubs = "3.1.0.261029"
+pandas-stubs = "3.1.2.261202"
 pytest = "^9.0.3"
 # Run tests with pytest --cov=neptune_gs --cov-report=xml .
 pytest-cov = ">=6,<8"
