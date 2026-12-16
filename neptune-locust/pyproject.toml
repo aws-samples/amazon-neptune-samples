@@ -17,9 +17,9 @@ classifiers = [
 license = "Apache 2"
 license-files = ["LICEN[CS]E*"]
 dependencies = [
-  "locust>=2.47.0",
-  "boto3>=1.44.14",
-  "gremlinpython>=3.8.2",
+  "locust>=2.48.0",
+  "boto3>=1.44.19",
+  "gremlinpython>=3.8.3",
   "neo4j>=6.4.1"
 ]
 
