@@ -24,7 +24,7 @@ pandas-stubs = "3.1.2.261202"
 pytest = "^9.0.3"
 # Run tests with pytest --cov=neptune_gs --cov-report=xml .
 pytest-cov = ">=6,<8"
-pyarrow-stubs = ">=19.0,<26"
+pyarrow-stubs = ">=19.0,<27"
 moto = "^5.1.0"
 pytest-mock = "^3.14.0"
 mock = "<5.3.0"
