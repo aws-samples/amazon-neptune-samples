@@ -1,0 +1,107 @@
+# Checks that each sample's dependencies still resolve and build, so a dependency update
+# (Dependabot or manual) is verified by more than static analysis before it merges.
+#
+# For every sample folder registered in .github/dependabot.yml whose manifest changed in the PR:
+#   pip    pip install --dry-run on the folder's declared Python
+#   npm    npm ci (or a lockfile-only resolution when there is no lockfile)
+#   maven  mvn test-compile on JDK 17
+# Folders that can't be checked in CI are listed in scripts/dependency_check.py (SKIP).
+#
+# The "Dependency check" job always runs and reports one result, so it can be a required
+# status check even when a PR touches no dependency files.
+#
+# The workflow has read-only access and no secrets. Dependency installs run with
+# --ignore-scripts for npm; pip and Maven resolve from public indexes only.
+name: Dependency check
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Check every registered folder, not only the changed ones"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          ALL: ${{ inputs.all }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            # The checkout is a merge commit; its first parent is the base branch.
+            git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+            python3 scripts/dependency_check.py plan --changed-from "$RUNNER_TEMP/changed.txt"
+          elif [ "$ALL" = "true" ]; then
+            python3 scripts/dependency_check.py plan --all
+          else
+            : > "$RUNNER_TEMP/changed.txt"
+            python3 scripts/dependency_check.py plan --changed-from "$RUNNER_TEMP/changed.txt"
+          fi
+
+  check:
+    name: Check ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+      - if: matrix.kind == 'pip'
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - if: matrix.kind == 'npm'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - if: matrix.kind == 'maven'
+        uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: 17
+      - name: Check dependencies
+        env:
+          KIND: ${{ matrix.kind }}
+          DIRECTORY: ${{ matrix.dir }}
+        run: python3 scripts/dependency_check.py run "$KIND" "$DIRECTORY"
+
+  result:
+    name: Dependency check
+    needs: [plan, check]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Summarize
+        env:
+          PLAN: ${{ needs.plan.result }}
+          CHECK: ${{ needs.check.result }}
+        run: |
+          echo "plan: $PLAN, check: $CHECK"
+          [ "$PLAN" = "success" ] || exit 1
+          # "skipped" means no folder needed checking.
+          [ "$CHECK" = "success" ] || [ "$CHECK" = "skipped" ] || exit 1

@@ -496,16 +496,19 @@ python -m ipykernel install --user --name=gsf
 # Install graphstorm deps for notebooks
 pip install numpy==1.26.4
 pip install \
-    dgl==1.1.3 -f https://data.dgl.ai/wheels-internal/repo.html
+    torch==2.3.0 --index-url https://download.pytorch.org/whl/cpu
+pip install torchdata==0.9.0
+# DGL 2.3.0 built from source for CPU on Linux x86_64 (DGL's own wheel host no longer exists).
+# pip checks the sha256 in the URL.
 pip install \
-    torch==2.1.0 --index-url https://download.pytorch.org/whl/cpu
+    "dgl @ https://aws-neptune-customer-samples.s3.amazonaws.com/dgl-2-3-0/dgl-2.3.0-cp310-cp310-manylinux2014_x86_64.whl#sha256=1b2ab2fb7491cf59f6a2caa3e3c565fb1aaa1ec8558ffe9f3433d4a4dde0bb56"
 pip install \
     boto3 \
     joblib \
     pandas \
     matplotlib \
     pyarrow==19.0.1 \
-    sentence-transformers \
+    sentence-transformers==5.1.2 \
     h5py==3.11.0
 
 # Clone and and install graphstorm from source
