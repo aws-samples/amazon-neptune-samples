@@ -8,6 +8,11 @@
 # omitted. Amundsen has been deprecated and that sample is no longer maintained
 # (see its README). Do not add it back here.
 #
+# GROUPING: each ecosystem entry has a patch group and a minor group, so one minor bump
+# no longer holds back the patch bumps in the same folder. The scheduled auto-merge workflow
+# (dependabot-auto-merge.yml) merges patch-only PRs; minor PRs wait for review. Major updates
+# are not grouped and arrive as individual PRs.
+#
 # Docs: https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 version: 2
 updates:
@@ -20,9 +25,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      npm-dependencies:
+      npm-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      npm-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "npm"
     directory: "/gremlin/ogma-neptune"
@@ -30,9 +42,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      npm-dependencies:
+      npm-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      npm-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "npm"
     directory: "/gremlin/visjs-neptune"
@@ -40,9 +59,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      npm-dependencies:
+      npm-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      npm-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "npm"
     directory: "/neptune-docs-code-samples/neptunedata-sdk-samples/javascript"
@@ -50,9 +76,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      npm-dependencies:
+      npm-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      npm-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "npm"
     directory: "/neptune-REST-IAM"
@@ -60,9 +93,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      npm-dependencies:
+      npm-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      npm-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   # ---------------------------------------------------------------------------
   # pip / Python
@@ -73,9 +113,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      pip-dependencies:
+      pip-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      pip-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "pip"
     directory: "/neptune-analytics-graphstorm-fraud-detection"
@@ -88,9 +135,16 @@ updates:
       - dependency-name: "python-dateutil"
         update-types: ["version-update:semver-major"]
     groups:
-      pip-dependencies:
+      pip-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      pip-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "pip"
     directory: "/neptune-analytics-graphstorm-fraud-detection/neptune-gs"
@@ -101,9 +155,16 @@ updates:
       - dependency-name: "python-dateutil"
         update-types: ["version-update:semver-major"]
     groups:
-      pip-dependencies:
+      pip-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      pip-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "pip"
     directory: "/neptune-database-graphstorm-online-inference"
@@ -111,9 +172,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      pip-dependencies:
+      pip-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      pip-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "pip"
     directory: "/neptune-database-graphstorm-online-inference/neptune-db-cdk"
@@ -121,9 +189,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      pip-dependencies:
+      pip-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      pip-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "pip"
     directory: "/neptune-flink-streaming/python/src"
@@ -131,9 +206,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      pip-dependencies:
+      pip-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      pip-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "pip"
     directory: "/neptune-locust"
@@ -148,9 +230,16 @@ updates:
       - dependency-name: "async-timeout"
         update-types: ["version-update:semver-major"]
     groups:
-      pip-dependencies:
+      pip-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      pip-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "pip"
     directory: "/neptune-prototyping-with-agents"
@@ -158,9 +247,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      pip-dependencies:
+      pip-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      pip-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "pip"
     directory: "/neptune-sagemaker/cdk/python/neptune-notebook"
@@ -168,9 +264,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      pip-dependencies:
+      pip-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      pip-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "pip"
     directory: "/pg-schema-for-rdf"
@@ -178,9 +281,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      pip-dependencies:
+      pip-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      pip-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   # ---------------------------------------------------------------------------
   # maven / Java
@@ -191,9 +301,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      maven-dependencies:
+      maven-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      maven-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "maven"
     directory: "/gremlin/gremlin-java-client-demo"
@@ -201,9 +318,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      maven-dependencies:
+      maven-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      maven-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "maven"
     directory: "/gremlin/neptune-social-media-utils"
@@ -211,9 +335,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      maven-dependencies:
+      maven-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      maven-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "maven"
     directory: "/gremlin/stream-2-neptune/social-app-driver"
@@ -221,9 +352,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      maven-dependencies:
+      maven-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      maven-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "maven"
     directory: "/gremlin/stream-2-neptune/social-app-neptune-writer"
@@ -231,9 +369,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      maven-dependencies:
+      maven-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      maven-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "maven"
     directory: "/neptune-docs-code-samples/neptunedata-sdk-samples/java"
@@ -241,9 +386,16 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
-      maven-dependencies:
+      maven-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      maven-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   - package-ecosystem: "maven"
     directory: "/neptune-flink-streaming/java"
@@ -259,9 +411,16 @@ updates:
       - dependency-name: "org.apache.flink:flink-connector-base"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
-      maven-dependencies:
+      maven-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      maven-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
 
   # ---------------------------------------------------------------------------
   # GitHub Actions (kept current if/when workflows are added)
