@@ -8,3 +8,11 @@ dependency-reduced-pom.xml
 # .NET intermediate output (also created by local CodeQL C# scans). bin/ is not ignored
 # because the CDK samples keep source in bin/.
 obj/
+
+# Node dependencies (any sample)
+node_modules/
+
+# Python virtual environments, bytecode, and CDK synth output (any sample)
+.venv/
+__pycache__/
+cdk.out/
