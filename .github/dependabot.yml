@@ -171,6 +171,17 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    # torch, torchdata, numpy and graphstorm must match the self-built DGL 2.3.0 wheel
+    # (scripts/build_dgl_wheel.sh): DGL 2.3.0 supports torch 2.3 and numpy 1.x.
+    ignore:
+      - dependency-name: "torch"
+      - dependency-name: "torchdata"
+      - dependency-name: "numpy"
+      - dependency-name: "graphstorm"
+      - dependency-name: "pyarrow"
+      - dependency-name: "sentence-transformers"
+      - dependency-name: "pandas"
+        update-types: ["version-update:semver-major"]
     groups:
       pip-patch:
         patterns:

@@ -1,14 +1,20 @@
 --index-url https://download.pytorch.org/whl/cpu
 --extra-index-url https://pypi.org/simple
 
-torch==2.15.0+cpu
-
--f https://data.dgl.ai/wheels-internal/repo.html
-dgl==2.2.1
+# DGL's wheel host (data.dgl.ai) no longer exists and PyPI has no Linux wheels for DGL 2.2 or
+# later. This is DGL 2.3.0 (the version GraphStorm 0.5 uses), built from source for CPU on
+# Linux x86_64, Python 3.11, and hosted by the Neptune team. pip checks the sha256 below.
+# DGL 2.3.0 and torch 2.3 need numpy 1.x, so numpy, pyarrow (19 is the last that works with
+# numpy 1.x here) and pandas (2.x) are pinned to match. GraphStorm pins transformers 4.48.0,
+# which sentence-transformers 6 cannot be installed with, so it stays on 5.1.2.
+torch==2.3.0
+numpy==1.26.4
+torchdata==0.9.0
+dgl @ https://aws-neptune-customer-samples.s3.amazonaws.com/dgl-2-3-0/dgl-2.3.0-cp311-cp311-manylinux2014_x86_64.whl#sha256=1d6db4ec3fb263c4fdc80d96cc6f14d8f357e70eddbb98f8073dbc229ca167f5
 boto3
 joblib
-graphstorm
-pandas
-pyarrow==26.0.1
+graphstorm==0.5.0.post1
+pandas<3
+pyarrow==19.0.1
 scikit-learn
-sentence-transformers
+sentence-transformers==5.1.2
