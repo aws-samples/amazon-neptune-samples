@@ -112,6 +112,11 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    # streamlit caps pyarrow below 27, so pip cannot resolve a pyarrow 27 pin (see #579).
+    # Remove once streamlit allows it.
+    ignore:
+      - dependency-name: "pyarrow"
+        update-types: ["version-update:semver-major"]
     groups:
       pip-patch:
         patterns:
