@@ -8,7 +8,7 @@ langchain==1.5.2
 langsmith==0.16.9
 numpy==2.5.5
 pandas==3.1.2
-pyarrow==26.0.1
+pyarrow==27.0.0
 requests==2.34.2
 scikit-learn==1.9.1
 scipy==1.18.1
