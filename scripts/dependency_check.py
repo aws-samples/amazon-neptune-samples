@@ -30,7 +30,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Remove an entry when the underlying problem is fixed.
 SKIP = {
     "/gremlin/ogma-neptune": "depends on @linkurious/ogma, which is only on Linkurious's private registry",
-    "/gremlin/chatbot-full-stack-application/code/web-ui/neptune-chatbot": "does not install: React 19 conflicts with Material-UI v4",
 }
 
 PIP_MANIFESTS = re.compile(r".*requirements.*\.txt$|^pyproject\.toml$|^poetry\.lock$|^\.python-version$")
