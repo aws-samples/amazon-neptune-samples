@@ -78,7 +78,7 @@ prompt_toolkit==3.0.53
 psutil==7.2.2
 ptyprocess==0.7.0
 pure_eval==0.2.4
-pyarrow==26.0.1
+pyarrow==27.0.0
 pycparser==3.12
 Pygments==2.21.1
 pyparsing==3.3.4
