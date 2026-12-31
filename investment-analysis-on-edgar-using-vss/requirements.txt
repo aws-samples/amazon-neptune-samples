@@ -6,7 +6,7 @@ graphviz==0.21
 huggingface-hub==2.8.0
 langchain==1.7.1
 langsmith==0.18.3
-numpy==2.5.5
+numpy==2.6.0
 pandas==3.1.2
 pyarrow==26.0.1
 requests==2.34.2
