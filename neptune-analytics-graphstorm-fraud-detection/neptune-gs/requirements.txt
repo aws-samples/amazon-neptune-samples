@@ -1,9 +1,9 @@
-boto3==1.44.23 ; python_version >= "3.11" and python_version < "4.0" \
-    --hash=sha256:9f0b1f57a34c8d134fd2ad8913c143c9e9ba472cbe32259ae0a19b0fe67b003e \
-    --hash=sha256:f26832f5e8cc798122c6933390256bf08c741e3b28ec58054dad1947b0d2364f
-botocore==1.44.23 ; python_version >= "3.11" and python_version < "4.0" \
-    --hash=sha256:839b05f77d46b7c2fda003c7274ae55bc3751516ad6213b707abf1687c3a6f4b \
-    --hash=sha256:881ae605df66fd9e45da8c8147ca20807a553bdf253da7432321db5c51b4bac8
+boto3==1.45.8 ; python_version >= "3.11" and python_version < "4.0" \
+    --hash=sha256:0e86307c47e7306b8625554d3c611e5a13024864c7bca670dd25211f20977b22 \
+    --hash=sha256:a431015e3ceb770c82c8742c43ab0371045576f36931ed9701698602d20dd974
+botocore==1.45.8 ; python_version >= "3.11" and python_version < "4.0" \
+    --hash=sha256:5f17347946d1d13293c2ffba1b8c3ea614adf7a1e55f15190db1325527f05464 \
+    --hash=sha256:af24fc2f48b7219ebf327d277c0f1be9bced28151f8a3635e98a5c3c8f4f48b6
 cloudpickle==3.1.3 ; python_version >= "3.11" and python_version < "4.0" \
     --hash=sha256:1654f4f18e416447210a63c5c25a135d65a292156aa5fa519dfa4baf7726dddb \
     --hash=sha256:cbe9fde14429a5db009ea05ce94e5182cf998c97b96918d50c10f73f9c2f4f33
