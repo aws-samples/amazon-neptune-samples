@@ -10,11 +10,16 @@
 # Auto-merged (GitHub squash-merges once the required checks in the "master: require CodeQL"
 # ruleset pass):
 #   1. Patch updates, in any ecosystem.
-#   2. Minor updates where EVERY updated package is an npm @aws-sdk/* package. The AWS SDK
-#      for JavaScript v3 raises its minor version on ordinary releases (for example
-#      3.1168.0 -> 3.1169.0), so a patch-only rule would never merge them.
+#   2. Minor updates where EVERY updated package matches MINOR_OK below: AWS SDK and CDK
+#      libraries, Maven plugins from org.apache.maven.plugins, and type stub packages. These
+#      raise their minor version on ordinary releases (for example @aws-sdk 3.1168.0 ->
+#      3.1169.0, boto3 1.44 -> 1.45), so a patch-only rule would never merge them.
 # Everything else (other minor updates, all major updates, anything that can't be classified)
 # is left for manual review.
+#
+# The required "Dependency check" proves that a change installs, resolves and compiles. It does
+# not run the samples, which is why the list above stays short. Add a package to MINOR_OK only
+# when its minor releases are routine.
 #
 # Safety checks: a PR is only considered if it was opened by Dependabot, every commit on it was
 # authored by Dependabot, and it isn't a draft. The job never checks out or runs PR code.
@@ -58,7 +63,17 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
         shell: python
         run: |
-          import json, os, re, subprocess, sys
+          import fnmatch, json, os, re, subprocess, sys
+
+          # Minor updates of these packages merge on their own (patterns, matched with fnmatch).
+          MINOR_OK = [
+              "@aws-sdk/*",
+              "software.amazon.awssdk:*",
+              "org.apache.maven.plugins:*",
+              "boto3", "botocore", "boto3-stubs", "s3transfer",
+              "aws-cdk-lib", "aws-cdk-aws-neptune-alpha",
+              "types-*",
+          ]
 
           DRY_RUN = os.environ.get("DRY_RUN") == "true"
           RANK = {"patch": 0, "minor": 1, "major": 2}
@@ -148,8 +163,8 @@ jobs:
               names = [d["name"] for d in deps]
               if top == "patch":
                   return True, "patch update"
-              if top == "minor" and eco == "npm_and_yarn" and all(n.startswith("@aws-sdk/") for n in names):
-                  return True, "minor update of @aws-sdk/* packages only"
+              if top == "minor" and all(any(fnmatch.fnmatchcase(n, p) for p in MINOR_OK) for n in names):
+                  return True, "minor update of allowlisted packages only"
               return False, f"{top} update"
 
 
