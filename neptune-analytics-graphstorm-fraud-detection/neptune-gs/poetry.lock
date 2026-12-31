@@ -1655,18 +1655,18 @@ files = [
 
 [[package]]
 name = "pyarrow-stubs"
-version = "20.0.0.20260819"
+version = "26.0.1.20261224"
 description = "Type annotations for pyarrow"
 optional = false
-python-versions = "<4,>=3.9"
+python-versions = "<4,>=3.11"
 groups = ["dev"]
 files = [
-    {file = "pyarrow_stubs-20.0.0.20260819-py3-none-any.whl", hash = "sha256:297e60b6e5314739c082b4757d090d8be6047465510eb0684ca954ef7ea58be3"},
-    {file = "pyarrow_stubs-20.0.0.20260819.tar.gz", hash = "sha256:150710a72248bc834bf048d3092713f070904a4af76d40289c43afb3ee189823"},
+    {file = "pyarrow_stubs-26.0.1.20261224-py3-none-any.whl", hash = "sha256:41226273ab61c43bf88f2a4a6b73224d6017362a8e2cd8d68e39e57b25a1552c"},
+    {file = "pyarrow_stubs-26.0.1.20261224.tar.gz", hash = "sha256:791e4e43d5ae90a3a80e14a5f2d0d1384755b0a1fd894e5f0d698422573b9e4f"},
 ]
 
 [package.dependencies]
-pyarrow = ">=20"
+pyarrow = ">=26"
 
 [[package]]
 name = "pycparser"
@@ -2081,4 +2081,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.11"
-content-hash = "944e0c86a0d084a692099ac98b28bba637c4ef17abc91600e13195d8fba14e98"
+content-hash = "bc596923a767e6a9b97cc0dfaac31ec5952a277eda34d028f60b5fe406b54543"
