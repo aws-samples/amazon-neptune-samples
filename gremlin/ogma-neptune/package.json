@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "gremlin": "3.4.6",
+    "gremlin": "3.8.3",
     "@linkurious/ogma": "~4.1.0"
   },
   "devDependencies": {
