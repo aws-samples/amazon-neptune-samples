@@ -20,6 +20,10 @@
 # authored by Dependabot, and it isn't a draft. The job never checks out or runs PR code.
 #
 # Requires the repository setting "Allow auto-merge" (allow_auto_merge) to be enabled.
+#
+# GitHub refuses to enable auto-merge on a pull request that is already mergeable (status CLEAN,
+# every required check passed): there is nothing to wait for. In that case the job merges it
+# directly, which is the same condition auto-merge would have waited for.
 # Run it by hand from the Actions tab; set dry_run to see the decisions without merging.
 name: Dependabot auto-merge
 
@@ -62,6 +66,24 @@ jobs:
 
           def gh(*args):
               return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
+
+
+          def try_gh(*args):
+              """Run gh without raising; return (ok, combined output) so errors can be reported."""
+              r = subprocess.run(["gh", *args], capture_output=True, text=True)
+              return r.returncode == 0, (r.stdout + r.stderr).strip()
+
+
+          def merge(n):
+              """Enable auto-merge, or merge now when the pull request is already clean."""
+              ok, out = try_gh("pr", "merge", str(n), "--auto", "--squash")
+              if ok:
+                  return True, "auto-merge enabled"
+              state = json.loads(gh("pr", "view", str(n), "--json", "mergeStateStatus"))["mergeStateStatus"]
+              if state == "CLEAN":
+                  ok2, out2 = try_gh("pr", "merge", str(n), "--squash")
+                  return ok2, "merged now (already clean)" if ok2 else out2
+              return False, f"{out} (merge state: {state})"
 
 
           def parse_updated_dependencies(message):
@@ -135,6 +157,7 @@ jobs:
                               "--json", "number,title,headRefName,isDraft,autoMergeRequest"))
           print(f"Open Dependabot PRs: {len(prs)}{' (dry run)' if DRY_RUN else ''}")
           enabled = 0
+          failures = 0
           for pr in sorted(prs, key=lambda p: p["number"]):
               n, title, head = pr["number"], pr["title"], pr["headRefName"]
               if pr["autoMergeRequest"]:
@@ -158,6 +181,12 @@ jobs:
                   continue
               print(f"::notice::#{n}: auto-merging ({reason}): {names}")
               if not DRY_RUN:
-                  gh("pr", "merge", str(n), "--auto", "--squash")
-                  enabled += 1
-          print(f"Auto-merge enabled on {enabled} PR(s).")
+                  ok, detail = merge(n)
+                  if ok:
+                      print(f"#{n}: {detail}")
+                      enabled += 1
+                  else:
+                      print(f"::error::#{n}: could not merge: {detail}")
+                      failures += 1
+          print(f"Merged or queued {enabled} PR(s), {failures} failure(s).")
+          sys.exit(1 if failures else 0)
