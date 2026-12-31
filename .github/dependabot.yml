@@ -134,6 +134,10 @@ updates:
     ignore:
       - dependency-name: "python-dateutil"
         update-types: ["version-update:semver-major"]
+      # sagemaker pulls in mlflow, and every mlflow release caps pyarrow below 27.
+      # pip cannot resolve a pyarrow 27 pin here (see #609). Remove once mlflow allows it.
+      - dependency-name: "pyarrow"
+        update-types: ["version-update:semver-major"]
     groups:
       pip-patch:
         patterns:

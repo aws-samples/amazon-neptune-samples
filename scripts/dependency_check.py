@@ -118,9 +118,14 @@ def plan(args):
             f.write(f"count={len(jobs)}\n")
 
 
-def sh(cmd, cwd):
+def sh(cmd, cwd, timeout=None):
     print(f"$ {' '.join(cmd)}   (in {os.path.relpath(cwd, ROOT)})", flush=True)
-    subprocess.run(cmd, cwd=cwd, check=True)
+    try:
+        subprocess.run(cmd, cwd=cwd, check=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        sys.exit(f"::error::timed out after {timeout}s. For pip this usually means the "
+                 "resolver is backtracking because two pins conflict. Look at the last "
+                 "'Collecting' lines above to see which packages are involved.")
 
 
 def run_pip(base):
@@ -129,7 +134,7 @@ def run_pip(base):
         sys.exit("::error::no requirements files found")
     for path in files:
         sh([sys.executable, "-m", "pip", "install", "--dry-run", "--ignore-installed",
-            "-r", os.path.basename(path)], base)
+            "-r", os.path.basename(path)], base, timeout=600)
 
 
 def run_npm(base):
