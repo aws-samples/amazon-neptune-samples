@@ -5,7 +5,7 @@ aiosignal==1.4.0
 async-timeout==4.0.3
 attrs==26.1.0
 blinker==1.9.0
-boto3==1.44.19
+boto3==1.45.8
 botocore==1.45.8
 Brotli==1.2.1
 build==1.6.1
