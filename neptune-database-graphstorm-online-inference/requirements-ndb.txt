@@ -14,7 +14,7 @@ dgl @ https://aws-neptune-customer-samples.s3.amazonaws.com/dgl-2-3-0/dgl-2.3.0-
 boto3
 joblib
 graphstorm==0.5.0.post1
-pandas<3
+pandas<4
 pyarrow==19.0.1
 scikit-learn
 sentence-transformers==5.1.2
