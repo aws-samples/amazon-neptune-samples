@@ -12,13 +12,11 @@ For a list of other utilities and open source projects maintained by the Amazon 
 ## Sample Projects
 This repository contains the following sample projects:
 - [**1g-playground**](https://github.com/aws-samples/amazon-neptune-samples/tree/master/1g-playground): A command line tool implementing the [OneGraph](https://arxiv.org/abs/2110.13348) data model . Acts as an in-memory data store for both RDF data and labeled property graphs.
-- [**Amazon Neptune with Amundsen**](https://github.com/aws-samples/amazon-neptune-samples/tree/master/amazon-neptune-and-aws-cdk-for-amundsen): Amundsen is a data discovery and metadata engine for improving the productivity of data analysts, data scientists and engineers when interacting with data.  This project is to simplify the provisioning and configuration of an environment, using Amazon Neptune, for you to take advantage of Amundsen.
 - [**Investment Analysis on EDGAR Using Vector Similarity Search (VSS)**](https://github.com/aws-samples/amazon-neptune-samples/tree/master/investment-analysis-on-edgar-using-vss): The demo covers setting up a data pipeline to convert the raw EDGAR dataset to a Knowledge Graph, running Vector Similarity Search (VSS) combined with graph traversal queries, and provides a frontend for visualization.
 - [**Neptune Locust**](https://github.com/aws-samples/amazon-neptune-samples/tree/master/neptune-locust): A library to create performance tests on Amazon Neptune when using Locust by providing rich User classes for testing using the Amazon Boto3 SDK, Gremlin Python, and Amazon Neptune Bolt.
 - [**openCypher Cheatsheet**](https://github.com/aws-samples/amazon-neptune-samples/blob/master/opencypher/Cheatsheet.md): An non-comprehensive set of various graph query patterns using the openCypher query language.
 - [**Property Graph Schema for RDF**](https://github.com/aws-samples/amazon-neptune-samples/tree/master/pg-schema-for-rdf): An experiment that adds an "RDF-friendly" syntax to the PG-Schema proposal to explore possibilities for better aligment between RDF and Labeled Property Graphs (LPGs).
 - **Apache TinkerPop Gremlin with Amazon Neptune related works**:
-    - [**Knowledge Graph Chatbot Full Stack Application Example**](https://github.com/aws-samples/amazon-neptune-samples/tree/master/gremlin/chatbot-full-stack-application): A sample full stack application showing how to build a knowledge graph backed application with NLP and Natural Language search integration using Amazon Neptune, Amazon Comprehend, and Amazon Lex.
     - [**Collaborative Filtering Using Gremlin**](https://github.com/aws-samples/amazon-neptune-samples/tree/master/gremlin/collaborative-filtering):  This example is a gremlin tutorial that shows how to explore the graph with sample queries. It also shows how to make recommendations using collaborative filtering.
     - [**An Example of an ETL Process for Transforming and Loading Data Into Amazon Neptune**](https://github.com/aws-samples/amazon-neptune-samples/tree/master/gremlin/etl-from-relational-model):  This example shows how you can take data that was formerly in some form of relational data model, manipulate that data into a graph model, and then use other services in AWS to perform the data transformation into the data format supported for loading into Amazon Neptune.
     - [**Migrating from MySQL to Amazon Neptune using AWS Glue**](https://github.com/aws-samples/amazon-neptune-samples/tree/master/gremlin/glue-neptune): This demo shows how to use AWS Glue to migrate data to Amazon Neptune. The example shows migrating data from Amazon Aurora MySQL, but you can use the same approach to migrate from any source that you can access with AWS Glue.
@@ -32,6 +30,11 @@ This repository contains the following sample projects:
     - [**Writing to Amazon Neptune from Amazon Kinesis Data Streams**](https://github.com/aws-samples/amazon-neptune-samples/tree/master/gremlin/stream-2-neptune):  This example demonstrates using an Amazon Kinesis Data Stream and AWS Lambda to issue batch writes to Amazon Neptune.
     - [**Visualize data in Amazon Neptune using VIS.js library**](https://github.com/aws-samples/amazon-neptune-samples/tree/master/gremlin/visjs-neptune): A hands-on exercise of visualizing graph data in Amazon Neptune using VIS.js library.
 
+
+## Archived Projects
+The following samples are no longer maintained and cannot be deployed as written. They are kept in the [archived](https://github.com/aws-samples/amazon-neptune-samples/tree/master/archived) folder for reference. Each README explains why the sample was archived and what it would take to make it work again.
+- [**Amazon Neptune with Amundsen**](https://github.com/aws-samples/amazon-neptune-samples/tree/master/archived/amazon-neptune-and-aws-cdk-for-amundsen): Amundsen was archived upstream in September 2026.
+- [**Knowledge Graph Chatbot Full Stack Application Example**](https://github.com/aws-samples/amazon-neptune-samples/tree/master/archived/chatbot-full-stack-application): Depends on Amazon Lex V1, which ended in September 2025.
 
 
 ## Related Works

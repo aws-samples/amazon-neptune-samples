@@ -10,6 +10,8 @@ queries:
 # Exclude installed dependencies and generated output. This code isn't maintained in
 # this repo, so findings in it are noise and can't be fixed here.
 paths-ignore:
+  # Archived samples: not maintained (see archived/README.md)
+  - "archived/**"
   # Installed dependencies
   - "**/node_modules"
   # Generated CDK and build output (any sub-project's build/dist/cdk.out/target, not just one)

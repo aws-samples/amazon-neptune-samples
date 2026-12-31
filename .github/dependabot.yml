@@ -4,9 +4,11 @@
 # ecosystems (npm, pip, maven). Each maintained sub-project is registered below
 # so Dependabot opens grouped, weekly version-update PRs scoped to that folder.
 #
-# NOTE: The "amazon-neptune-and-aws-cdk-for-amundsen" sample is intentionally
-# omitted. Amundsen has been deprecated and that sample is no longer maintained
-# (see its README). Do not add it back here.
+# NOTE: Nothing under "archived/" is registered here on purpose. Those samples are no longer
+# maintained (see archived/README.md), so Dependabot opens no version-update pull requests for
+# them. This file does not control security alerts: GitHub raises them for every manifest in the
+# repository, so alerts for archived lockfiles are dismissed, not fixed. Do not add archived
+# samples back here.
 #
 # GROUPING: each ecosystem entry has a patch group and a minor group, so one minor bump
 # no longer holds back the patch bumps in the same folder. The scheduled auto-merge workflow
@@ -19,23 +21,6 @@ updates:
   # ---------------------------------------------------------------------------
   # npm / JavaScript
   # ---------------------------------------------------------------------------
-  - package-ecosystem: "npm"
-    directory: "/gremlin/chatbot-full-stack-application/code/web-ui/neptune-chatbot"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
-    groups:
-      npm-patch:
-        patterns:
-          - "*"
-        update-types:
-          - "patch"
-      npm-minor:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-
   - package-ecosystem: "npm"
     directory: "/gremlin/ogma-neptune"
     schedule:
