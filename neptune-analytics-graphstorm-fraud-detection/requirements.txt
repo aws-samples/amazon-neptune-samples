@@ -8,8 +8,8 @@ attrs==26.1.0
 babel==2.19.0
 beautifulsoup4==4.15.0
 bleach==6.4.0
-boto3==1.45.8
-botocore==1.45.8
+boto3==1.45.9
+botocore==1.45.9
 certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
